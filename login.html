@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MIMICS</title>
+    <link rel="stylesheet" href="Main.css">
+    <style>
+        body {
+            min-height: 100vh;
+        }
+
+        .background-gradient {
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle, #d3b7f8 0%, #8357e6 35%, #f2eafd 75%, #fff 100%);
+            opacity: 0.47;
+        }
+
+        .center-login {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: 540px;
+            max-width: 98vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(105, 62, 255, 0.13);
+            overflow: hidden;
+            justify-content: center;
+        }
+
+        .login-bar {
+            background: linear-gradient(90deg, #693EFF, #AC7FEB);
+            height: 16px;
+            width: 100%;
+        }
+
+        .login-content {
+            padding: 50px 50px 40px 50px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .login-title {
+            font-size: 2.2em;
+            font-weight: 600;
+            color: #693EFF;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .login-subtitle {
+            font-size: 1.09em;
+            font-weight: 500;
+            color: #6b6b6b;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .login-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .login-form input {
+            width: 96%;
+            padding: 13px 18px;
+            margin-bottom: 18px;
+            border: none;
+            border-radius: 9px;
+            font-size: 1.15em;
+            background: #F4F4F4;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .login-form button {
+            width: 98%;
+            padding: 15px 0;
+            background: linear-gradient(90deg, #693EFF, #AC7FEB);
+            color: #fff;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 1.2em;
+            border: none;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-form button:hover {
+            background: #693EFF;
+        }
+
+        .login-links {
+            font-size: 1.05em;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .login-links a {
+            color: #693EFF;
+            text-decoration: none;
+            margin: 0 7px;
+        }
+
+        @media screen and (max-width: 640px) {
+            .center-login {
+                width: 98%;
+            }
+
+            .login-content {
+                padding: 18px 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">MIMICS</div>
+        <nav>
+            <a href="Open.html">Home</a>
+            <a href="Stg.html">Settings</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+    <div class="background-gradient"></div>
+    <div class="center-login">
+        <div class="login-card">
+            <div class="login-bar"></div>
+            <div class="login-content">
+                <div class="login-title">Sign in to MIMICS</div>
+                <div class="login-subtitle">Welcome back — let’s get you signed in.</div>
+                <form class="login-form" autocomplete="off">
+                    <input type="text" placeholder="Username or Email" name="username" required>
+                    <input type="password" placeholder="Password" name="password" required>
+                    <button type="submit" class="seeMore">Login</button>
+                </form>
+                <div class="login-links">
+                    <a href="#">Forgot password?</a>
+                    <span>|</span>
+                    <a href="#" id="create-account-link">Create account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="Main.js"></script>
+    <script>
+        document.getElementById('create-account-link').addEventListener('click', function (e) {
+            e.preventDefault();
+            window.location.href = 'login2.html';
+        });
+
+        document.querySelector('.login-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const username = e.target.username.value;
+            const password = e.target.password.value;
+            const response = await fetch('http://localhost:5000/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            if (response.ok) {
+                const data = await response.json();
+                // Store user info in sessionStorage
+                sessionStorage.setItem('userId', data.userId);
+                sessionStorage.setItem('username', data.username);
+                sessionStorage.setItem('fullname', data.fullname);
+                window.location.href = 'Main.html';
+            } else {
+                const errorData = await response.json();
+                alert(errorData.error || 'Login failed');
+            }
+        });
+    </script>
+
+</body>
+
+</html>
